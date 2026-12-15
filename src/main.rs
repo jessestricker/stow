@@ -2,11 +2,21 @@ use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 use log::{LevelFilter, debug};
+use stow::Stow;
 
 fn main() {
     let cli = Cli::parse();
     setup_logging(&cli);
-    debug!("cli = {cli:?}");
+
+    let stow = Stow::new(cli.stow_dir, cli.link_dir);
+    debug!("stow = {stow:?}");
+
+    match cli.action {
+        Action::Add { file } => stow.add(&file),
+        Action::Remove { file } => stow.remove(&file),
+        Action::Sync { clean } => stow.sync(clean),
+        Action::Clean => stow.clean(),
+    }
 }
 
 #[derive(Parser, Debug)]
