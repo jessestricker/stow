@@ -5,19 +5,34 @@ on:
     branches: main
   workflow_dispatch:
 permissions: {}
+env:
+  CARGO_BUILD_WARNINGS: deny
+  CARGO_TERM_COLOR: always
+  CARGO_TERM_VERBOSE: true
 jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    env:
-      CARGO_TERM_VERBOSE: true
-      CARGO_TERM_COLOR: always
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: NixOS/nix-installer-action@a327cb1833c3e1477682d112e58a40b219d22b78 # v1.1.1
       - run: nix-shell
+      - run: nix-shell --run "cargo clippy --all-targets --locked"
+      - run: nix-shell --run "cargo nextest run --all-targets --locked"
       - run: nix-shell --run "cargo build --all-targets --locked"
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: NixOS/nix-installer-action@a327cb1833c3e1477682d112e58a40b219d22b78 # v1.1.1
+      - run: nix-shell
+      - run: nix-shell --run "cargo fmt --check --verbose"
