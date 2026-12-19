@@ -28,7 +28,7 @@ fn symlink_file(original: &Path, link: &Path) -> Result<(), std::io::Error> {
 
 #[cfg(test)]
 mod tests {
-    use std::fs::{create_dir, write};
+    use std::fs::write;
 
     use tempfile::tempdir;
 
