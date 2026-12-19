@@ -4,7 +4,7 @@ use clap::{Parser, Subcommand};
 use log::{LevelFilter, debug};
 use stow::Stow;
 
-fn main() {
+fn main() -> Result<(), std::io::Error> {
     let cli = Cli::parse();
     setup_logging(&cli);
 
@@ -14,9 +14,16 @@ fn main() {
     match cli.action {
         Action::Add { file } => stow.add(&file),
         Action::Remove { file } => stow.remove(&file),
-        Action::Sync { clean } => stow.sync(clean),
+        Action::Sync { clean } => {
+            stow.sync()?;
+            if clean {
+                stow.clean()
+            }
+        }
         Action::Clean => stow.clean(),
-    }
+    };
+
+    Ok(())
 }
 
 #[derive(Parser, Debug)]
