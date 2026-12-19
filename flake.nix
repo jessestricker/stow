@@ -6,17 +6,24 @@
   };
 
   outputs =
-    inputs:
+    { nixpkgs, ... }:
     let
-      inherit (inputs.nixpkgs) lib;
+      inherit (nixpkgs) lib;
+
+      forEachSystem =
+        f:
+        lib.genAttrs [ "aarch64-darwin" "aarch64-linux" "x86_64-linux" ] (
+          system: f nixpkgs.legacyPackages.${system}
+        );
     in
     {
-      packages = builtins.mapAttrs (system: pkgs: {
-        default =
+      packages = forEachSystem (pkgs: {
+        default = pkgs.rustPlatform.buildRustPackage (
+          finalAttrs:
           let
-            cargoToml = lib.fromTOML (builtins.readFile ./Cargo.toml);
+            cargoToml = lib.importTOML "${finalAttrs.src}/Cargo.toml";
           in
-          pkgs.rustPlatform.buildRustPackage {
+          {
             pname = cargoToml.package.name;
             version = cargoToml.package.version;
 
@@ -25,11 +32,12 @@
               "src/**"
             ];
 
-            cargoLock.lockFile = ./Cargo.lock;
-          };
-      }) inputs.nixpkgs.legacyPackages;
+            cargoLock.lockFile = "${finalAttrs.src}/Cargo.lock";
+          }
+        );
+      });
 
-      devShells = builtins.mapAttrs (system: pkgs: {
+      devShells = forEachSystem (pkgs: {
         default = pkgs.mkShell {
           packages = with pkgs; [
             cargo
@@ -47,6 +55,6 @@
             unset TEMP TMP TEMPDIR TMPDIR
           '';
         };
-      }) inputs.nixpkgs.legacyPackages;
+      });
     };
 }
