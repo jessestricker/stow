@@ -1,5 +1,6 @@
 {
-  "nixEnvSelector.nixFile": "${workspaceFolder}/shell.nix",
+  "nixEnvSelector.flakeShell": "default",
+  "nixEnvSelector.nixFile": "${workspaceFolder}/flake.nix",
   "nixEnvSelector.suggestion": false,
-  "nixEnvSelector.useFlakes": false
+  "nixEnvSelector.useFlakes": true
 }
