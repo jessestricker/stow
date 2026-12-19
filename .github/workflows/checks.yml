@@ -24,7 +24,7 @@ jobs:
       - name: Install Nix
         uses: NixOS/nix-installer-action@a327cb1833c3e1477682d112e58a40b219d22b78 # v1.1.1
       - name: Download Nix dependencies
-        run: nix-shell
+        run: nix develop
 
       - name: Lint
         shell: nix develop -c bash -e {0}
@@ -49,7 +49,7 @@ jobs:
       - name: Install Nix
         uses: NixOS/nix-installer-action@a327cb1833c3e1477682d112e58a40b219d22b78 # v1.1.1
       - name: Download Nix dependencies
-        run: nix-shell
+        run: nix develop
 
       - name: Check format
         shell: nix develop -c bash -e {0}
