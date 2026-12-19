@@ -26,15 +26,15 @@ jobs:
       - name: Download Nix dependencies
         run: nix develop
 
-      - name: Lint
-        shell: nix develop -c bash -e {0}
-        run: cargo clippy --all-targets --locked
-      - name: Run tests
-        shell: nix develop -c bash -e {0}
-        run: cargo nextest run --all-targets --locked
       - name: Build
         shell: nix develop -c bash -e {0}
         run: cargo build --all-targets --locked
+      - name: Run tests
+        shell: nix develop -c bash -e {0}
+        run: cargo nextest run --all-targets --locked
+      - name: Lint
+        shell: nix develop -c bash -e {0}
+        run: cargo clippy --all-targets --locked
 
   format:
     name: Format
