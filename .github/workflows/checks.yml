@@ -27,13 +27,13 @@ jobs:
         run: nix-shell
 
       - name: Lint
-        shell: nix-shell --run "bash -e {0}"
+        shell: nix develop -c bash -e {0}
         run: cargo clippy --all-targets --locked
       - name: Run tests
-        shell: nix-shell --run "bash -e {0}"
+        shell: nix develop -c bash -e {0}
         run: cargo nextest run --all-targets --locked
       - name: Build
-        shell: nix-shell --run "bash -e {0}"
+        shell: nix develop -c bash -e {0}
         run: cargo build --all-targets --locked
 
   format:
@@ -52,5 +52,5 @@ jobs:
         run: nix-shell
 
       - name: Check format
-        shell: nix-shell --run "bash -e {0}"
+        shell: nix develop -c bash -e {0}
         run: cargo fmt --check --verbose
