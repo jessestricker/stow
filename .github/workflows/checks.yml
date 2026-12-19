@@ -31,7 +31,7 @@ jobs:
         run: cargo build --all-targets --locked
       - name: Run tests
         shell: nix develop -c bash -e {0}
-        run: cargo nextest run --all-targets --locked
+        run: cargo nextest run --all-targets --locked --no-tests=warn
       - name: Lint
         shell: nix develop -c bash -e {0}
         run: cargo clippy --all-targets --locked
