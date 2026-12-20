@@ -1,0 +1,15 @@
+[package]
+name = "libstow"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow = "1"
+walkdir = "3"
+log = "0.4"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[lib]
+name = "stow"
