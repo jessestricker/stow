@@ -1,27 +1,36 @@
-use std::path::PathBuf;
+use std::{path::PathBuf, process::ExitCode};
 
 use clap::{Parser, Subcommand};
-use log::{LevelFilter, debug};
+use log::{LevelFilter, debug, error};
 use stow::Stow;
 
-fn main() -> Result<(), std::io::Error> {
+fn main() -> ExitCode {
     let cli = Cli::parse();
     setup_logging(&cli);
 
+    if let Err(err) = run(cli) {
+        error!("{err}");
+        return ExitCode::FAILURE;
+    }
+
+    ExitCode::SUCCESS
+}
+
+fn run(cli: Cli) -> Result<(), anyhow::Error> {
     let stow = Stow::new(cli.stow_dir, cli.link_dir);
     debug!("stow = {stow:?}");
 
     match cli.action {
-        Action::Add { file } => stow.add(&file),
-        Action::Remove { file } => stow.remove(&file),
+        Action::Add { file } => stow.add(&file)?,
+        Action::Remove { file } => stow.remove(&file)?,
         Action::Sync { clean } => {
             stow.sync()?;
             if clean {
-                stow.clean()
+                stow.clean()?;
             }
         }
-        Action::Clean => stow.clean(),
-    };
+        Action::Clean => stow.clean()?,
+    }
 
     Ok(())
 }
