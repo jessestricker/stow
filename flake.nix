@@ -25,10 +25,11 @@
           in
           {
             pname = cargoToml.package.name;
-            version = cargoToml.package.version;
+            version = cargoToml.workspace.package.version;
 
             src = lib.sources.sourceByGlobs ./. [
               "Cargo.*"
+              "libstow/**"
               "src/**"
             ];
 
