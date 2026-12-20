@@ -44,6 +44,7 @@
             cargo-llvm-cov
             cargo-nextest
             clippy
+            llvmPackages_23.libllvm
             rust-analyzer
             rustc
             rustfmt
