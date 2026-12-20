@@ -1,7 +1,10 @@
 version: 2
 updates:
   - package-ecosystem: cargo # zizmor: ignore[dependabot-cooldown]
-    directory: /
+    directories:
+      - /
+      - /libstow
+      - /asd
     schedule:
       interval: monthly
     assignees:
