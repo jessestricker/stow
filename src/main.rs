@@ -1,45 +1,44 @@
-use std::{io::stdout, path::PathBuf, process::ExitCode};
+use std::{ffi::OsStr, io::stdout, path::PathBuf, process::ExitCode};
 
-use clap::{Args, CommandFactory, Parser, Subcommand};
+use anyhow::anyhow;
+use clap::{CommandFactory, Parser, Subcommand, ValueEnum};
 use clap_complete::{Shell, generate};
 use log::{LevelFilter, debug, error};
 use stow::Stow;
 
-fn main() -> ExitCode {
+const STOW_COMPLETE: &str = "STOW_COMPLETE";
+
+fn main() -> Result<ExitCode, anyhow::Error> {
+    if let Some(shell) = std::env::var_os(STOW_COMPLETE) {
+        print_shell_completions(&shell)?;
+        return Ok(ExitCode::SUCCESS);
+    };
+
     let cli = Cli::parse();
     setup_logging(&cli);
 
     if let Err(err) = run(cli) {
         error!("{err}");
-        return ExitCode::FAILURE;
+        return Ok(ExitCode::FAILURE);
     }
 
-    ExitCode::SUCCESS
+    Ok(ExitCode::SUCCESS)
 }
 
 fn run(cli: Cli) -> Result<(), anyhow::Error> {
+    let stow = Stow::new(&cli.stow_dir, cli.link_dir)?;
+    debug!("stow = {stow:?}");
+
     match cli.action {
-        Action::Add { args, file } => {
-            args.into_stow()?.add(&file)?;
-        }
-        Action::Remove { args, file } => {
-            args.into_stow()?.remove(&file)?;
-        }
-        Action::Sync { args, clean } => {
-            let stow = args.into_stow()?;
+        Action::Add { file } => stow.add(&file)?,
+        Action::Remove { file } => stow.remove(&file)?,
+        Action::Sync { clean } => {
             stow.sync()?;
             if clean {
                 stow.clean()?;
             }
         }
-        Action::Clean { args } => {
-            args.into_stow()?.clean()?;
-        }
-        Action::Completions { shell } => {
-            let mut command = Cli::command();
-            let name = command.get_name().to_owned();
-            generate(shell, &mut command, name, &mut stdout());
-        }
+        Action::Clean => stow.clean()?,
     }
 
     Ok(())
@@ -47,6 +46,14 @@ fn run(cli: Cli) -> Result<(), anyhow::Error> {
 
 #[derive(Parser, Debug)]
 struct Cli {
+    /// The directory the links point into.
+    #[arg(short = 'S', long)]
+    stow_dir: PathBuf,
+
+    /// The directory to create links in.
+    #[arg(short = 'L', long)]
+    link_dir: PathBuf,
+
     /// Enable debug logging.
     #[arg(short, long, global = true)]
     verbose: bool,
@@ -55,57 +62,40 @@ struct Cli {
     action: Action,
 }
 
-#[derive(Args, Debug)]
-struct StowArgs {
-    /// The directory the links point into.
-    #[arg(short = 'S', long)]
-    stow_dir: PathBuf,
-
-    /// The directory to create links in.
-    #[arg(short = 'L', long)]
-    link_dir: PathBuf,
-}
-
-impl StowArgs {
-    fn into_stow(self) -> Result<Stow, anyhow::Error> {
-        let stow = Stow::new(&self.stow_dir, self.link_dir)?;
-        debug!("stow = {stow:?}");
-        Ok(stow)
-    }
-}
-
 #[derive(Subcommand, Debug)]
 enum Action {
     /// Adds a new file to the stow directory.
-    Add {
-        #[command(flatten)]
-        args: StowArgs,
-
-        file: PathBuf,
-    },
+    Add { file: PathBuf },
     /// Removes a file from the stow directory.
-    Remove {
-        #[command(flatten)]
-        args: StowArgs,
-
-        file: PathBuf,
-    },
+    Remove { file: PathBuf },
     /// Creates missing links to the stow directory.
     Sync {
-        #[command(flatten)]
-        args: StowArgs,
-
         /// Also remove dangling links to the stow directory.
         #[arg(short, long)]
         clean: bool,
     },
     /// Removes dangling links to the stow directory.
-    Clean {
-        #[command(flatten)]
-        args: StowArgs,
-    },
-    /// Prints shell completion script to standard output.
-    Completions { shell: Shell },
+    Clean,
+}
+
+fn print_shell_completions(shell: &OsStr) -> Result<(), anyhow::Error> {
+    let shell = shell
+        .to_str()
+        .and_then(|shell| shell.parse::<Shell>().ok())
+        .ok_or_else(|| {
+            let variants = Shell::value_variants()
+                .iter()
+                .map(|variant| variant.to_string())
+                .collect::<Vec<_>>()
+                .join(", ");
+            anyhow!("{STOW_COMPLETE} must be one of {variants}.")
+        })?;
+
+    let mut command = Cli::command();
+    let name = command.get_name().to_owned();
+    generate(shell, &mut command, name, &mut stdout());
+
+    Ok(())
 }
 
 fn setup_logging(cli: &Cli) {

@@ -37,9 +37,9 @@
             nativeBuildInputs = [ pkgs.installShellFiles ];
             postInstall = ''
               installShellCompletion --cmd $pname \
-                --bash <($out/bin/$pname completions bash) \
-                --fish <($out/bin/$pname completions fish) \
-                --zsh  <($out/bin/$pname completions zsh)
+                --bash <(STOW_COMPLETE=bash $out/bin/$pname) \
+                --fish <(STOW_COMPLETE=fish $out/bin/$pname) \
+                --zsh  <(STOW_COMPLETE=zsh $out/bin/$pname)
             '';
           }
         );
