@@ -33,6 +33,14 @@
             ];
 
             cargoLock.lockFile = "${finalAttrs.src}/Cargo.lock";
+
+            nativeBuildInputs = [ pkgs.installShellFiles ];
+            postInstall = ''
+              installShellCompletion --cmd $pname \
+                --bash <($out/bin/$pname completions bash) \
+                --fish <($out/bin/$pname completions fish) \
+                --zsh  <($out/bin/$pname completions zsh)
+            '';
           }
         );
       });
