@@ -1,5 +1,6 @@
+#![allow(deprecated)]
 use std::{
-    fs::{create_dir_all, write},
+    fs::{create_dir_all, soft_link, write},
     path::{Path, PathBuf},
 };
 
@@ -30,6 +31,49 @@ fn sync_creates_links_recursively() {
     assert_eq!(
         ctx.link_dir.join("dir/file").read_link().unwrap(),
         ctx.stow_dir.join("dir/file")
+    );
+}
+
+#[test]
+fn sync_skips_non_regular_files_in_stow_dir() {
+    let ctx = setup();
+    soft_link("some-link-target", ctx.stow_dir.join("file")).unwrap();
+
+    ctx.stow.sync().unwrap();
+
+    assert!(!ctx.link_dir.join("file").try_exists().unwrap(),);
+}
+
+#[test]
+fn sync_aborts_when_link_file_already_exists_as_regular_file() {
+    let ctx = setup();
+    create_empty_file(&ctx.stow_dir.join("file")).unwrap();
+    create_empty_file(&ctx.link_dir.join("file")).unwrap();
+
+    let res = ctx.stow.sync();
+
+    assert!(res.is_err_and(|err| format!("{err}").to_lowercase().contains("conflict")));
+    assert!(
+        ctx.link_dir
+            .join("file")
+            .symlink_metadata()
+            .unwrap()
+            .is_file()
+    );
+}
+
+#[test]
+fn sync_aborts_when_link_file_already_exists_link_to_different_target() {
+    let ctx = setup();
+    create_empty_file(&ctx.stow_dir.join("file")).unwrap();
+    soft_link("incorrect-target", ctx.link_dir.join("file")).unwrap();
+
+    let res = ctx.stow.sync();
+
+    assert!(res.is_err_and(|err| format!("{err}").to_lowercase().contains("conflict")));
+    assert_eq!(
+        &ctx.link_dir.join("file").read_link().unwrap(),
+        "incorrect-target"
     );
 }
 
