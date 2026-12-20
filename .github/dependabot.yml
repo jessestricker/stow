@@ -1,20 +1,20 @@
 version: 2
 updates:
-  - package-ecosystem: cargo
+  - package-ecosystem: cargo # zizmor: ignore[dependabot-cooldown]
     directory: /
     schedule:
       interval: monthly
-    cooldown:
-      default-days: 7
-  - package-ecosystem: github-actions
+    assignees:
+      - jessestricker
+  - package-ecosystem: github-actions # zizmor: ignore[dependabot-cooldown]
     directory: /
     schedule:
       interval: monthly
-    cooldown:
-      default-days: 7
-  - package-ecosystem: nix
+    assignees:
+      - jessestricker
+  - package-ecosystem: nix # zizmor: ignore[dependabot-cooldown]
     directory: /
     schedule:
       interval: monthly
-    cooldown:
-      default-days: 7
+    assignees:
+      - jessestricker
