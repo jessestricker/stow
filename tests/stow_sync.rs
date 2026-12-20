@@ -46,7 +46,7 @@ fn setup() -> TestContext {
     let tmp_link_dir = tempdir().unwrap();
     let stow_dir = tmp_stow_dir.path().to_path_buf();
     let link_dir = tmp_link_dir.path().to_path_buf();
-    let stow = Stow::new(stow_dir.clone(), link_dir.clone());
+    let stow = Stow::new(&stow_dir, link_dir.clone()).unwrap();
     TestContext {
         _tmp_stow_dir: tmp_stow_dir,
         _tmp_link_dir: tmp_link_dir,

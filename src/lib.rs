@@ -19,9 +19,12 @@ pub struct Stow {
 }
 
 impl Stow {
-    pub fn new(stow_dir: PathBuf, link_dir: PathBuf) -> Self {
+    pub fn new(stow_dir: &Path, link_dir: PathBuf) -> Result<Self, anyhow::Error> {
         // TODO: check that link dir is not a sub-dir of stow dir
-        Self { stow_dir, link_dir }
+        Ok(Self {
+            stow_dir: stow_dir.canonicalize()?,
+            link_dir,
+        })
     }
 
     pub fn stow_dir(&self) -> &Path {

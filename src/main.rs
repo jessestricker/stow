@@ -17,7 +17,7 @@ fn main() -> ExitCode {
 }
 
 fn run(cli: Cli) -> Result<(), anyhow::Error> {
-    let stow = Stow::new(cli.stow_dir, cli.link_dir);
+    let stow = Stow::new(&cli.stow_dir, cli.link_dir)?;
     debug!("stow = {stow:?}");
 
     match cli.action {
